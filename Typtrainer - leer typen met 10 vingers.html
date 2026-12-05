@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Typtrainer – leer typen met 10 vingers</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f5f1;--card:#fff;--tx:#1f2328;--mu:#6b7280;--bd:#dcd9d0;--ok:#1a7f4b;--bad:#c62828;--ac:#2f5bd8;
+--f0:#f4a6a6;--f1:#f7c58f;--f2:#f3e48a;--f3:#a8dba0;--f4:#8fd3d9;--f5:#9db8f2;--f6:#c3a6ee;--f7:#eba6d3;--f8:#d6d3ca}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#16181c;--card:#20242a;--tx:#e8e8e6;--mu:#9aa0a8;--bd:#363b43;--ok:#5fd18f;--bad:#ff7b72;--ac:#7c9cff;
+--f0:#7a3b3b;--f1:#7a5a35;--f2:#756b2c;--f3:#3d6a38;--f4:#2f666b;--f5:#38508f;--f6:#5c4688;--f7:#7d3f68;--f8:#454740}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;min-height:100vh}
+main{max-width:860px;margin:0 auto}
+h1{font-size:1.4rem;margin:4px 0 12px}
+.card.hdr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding:12px 16px}.bar{flex:1;min-width:140px;height:10px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}.rk{font-weight:700;font-size:1.05rem}.m{color:var(--mu);font-size:.85rem}
+.lessons{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.lessons button{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;font-size:.9rem;cursor:pointer;text-align:left}
+.lessons button.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.lessons small{display:block;color:var(--mu);font-size:.75rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}
+#text{font:1.6rem/2.3rem ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;min-height:5rem;letter-spacing:.02em}
+#text span{border-radius:4px}
+.d{color:var(--ok)}.e{background:var(--bad);color:#fff}.c{background:var(--ac);color:#fff}
+.stats{display:flex;gap:20px;margin:12px 0;color:var(--mu);font-size:.95rem;flex-wrap:wrap}
+.stats b{color:var(--tx);font-size:1.2rem}
+#hint{margin:6px 0 14px;font-size:1rem;min-height:1.5rem}
+#kb{display:flex;flex-direction:column;gap:6px;align-items:center;overflow-x:auto;padding:4px}
+.row{display:flex;gap:6px}
+.row:nth-child(2){margin-left:23px}.row:nth-child(3){margin-left:34px}.row:nth-child(4){margin-left:0}.k.sh{width:52px;font-size:.75rem}.k.sh.r{width:84px}
+.k{width:46px;height:46px;border-radius:8px;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-weight:600;text-transform:uppercase;color:var(--tx);flex:none}
+.k.sp{width:300px}
+.k.hm::after{content:"";position:absolute}
+.k.next{outline:3px solid var(--tx);transform:translateY(-2px)}
+.k.hit{filter:brightness(.7)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:1rem;cursor:pointer;margin-right:8px}
+.btn.s{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+#res{display:none;text-align:center}#res h2{margin:4px 0}
+.star{font-size:2rem;letter-spacing:6px}
+.tip{color:var(--mu);font-size:.85rem;margin-top:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.78rem;color:var(--mu);margin-top:12px;justify-content:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--bd)}
+</style></head><body><main>
+<h1>⌨️ Typtrainer – leer typen met 10 vingers</h1>
+<div class="card hdr" id="hdr"></div>
+<div class="m" style="margin:-6px 0 14px">⏲ Pauzemelding na <input id="brin" type="number" min="0" max="180" style="width:64px;padding:4px 6px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx)"> minuten (0 = uit)</div>
+<div class="card" id="brk" style="display:none;margin-bottom:14px">☕ Je oefent al een tijdje. Even pauze nemen helpt je vingers en je concentratie. <button class="btn s" id="brkok" style="margin:8px 0 0 0">Oké</button></div>
+<div class="lessons" id="lessons"></div>
+<div class="card" id="play">
+  <div id="text"></div>
+  <div class="stats"><span>Snelheid <b id="wpm">0</b> wpm</span><span>Nauwkeurigheid <b id="acc">100</b>%</span><span>Voortgang <b id="prog">0</b>%</span><span id="tw" style="display:none">Tijd <b id="tm">60</b> s</span></div>
+  <div id="hint"></div>
+  <div id="kb"></div>
+  <div class="legend" id="legend"></div>
+  <p class="tip">Tips: houd je vingers op de basisrij (a s d f – j k l ;), kijk naar het scherm in plaats van je handen, en ga liever rustig en foutloos dan snel. Begin met typen om te starten.</p>
+</div>
+<div class="card" id="res">
+  <div class="star" id="stars"></div><h2 id="rt"></h2><p id="rs"></p>
+  <button class="btn" id="again">Opnieuw</button><button class="btn s" id="next">Volgende les →</button>
+</div>
+</main>
+<script>
+const FN=["Linker pink","Linker ringvinger","Linker middelvinger","Linker wijsvinger","Rechter wijsvinger","Rechter middelvinger","Rechter ringvinger","Rechter pink","Duimen"];
+const F={};
+[["1qaz",0],["2wsx",1],["3edc",2],["45rfvtgb",3],["67yhnujm",4],["8ik,",5],["9ol.",6],["0p;/",7],[" ",8]].forEach(([s,f])=>[...s].forEach(c=>F[c]=f));
+const SH={":":";","!":"1","?":"/","(":"9",")":"0"};
+function info(c){const l=c.toLowerCase();if(SH[c]){const b=SH[c];return{base:b,sh:F[b]<=3?"shiftR":"shiftL"}}if(l!==c&&F[l]!==undefined)return{base:l,sh:F[l]<=3?"shiftR":"shiftL"};return{base:c,sh:null}}
+const NM="Thomas Anna Lucas Noor Amsterdam Haarlem Utrecht Rotterdam Nederland Breda Zwolle Leiden Sophie Daan".split(" ");
+const P=["Wat een mooie dag!","Hoe laat is het?","Ik koop brood, kaas en melk.","Let op: de trein vertrekt om 9 uur.","Zij zei (zacht): kom maar binnen.","Kom je ook mee? Ja, graag!","Op 14 november is het zaterdag.","Ik heb 3 appels, 2 peren en 10 druiven."];
+const W="de het een ik je dat is niet en wat zij van ook maar dan nog als aan met voor hij zo er dit kan was ons hoe wel door mijn over lang ander waar goed jaar dag huis tijd boek water hand stad vriend lopen fiets regen zomer winter groen blauw tafel stoel appel brood koffie muziek lezen kleine grote mooie".split(" ");
+const S=["ik ga vandaag met de fiets naar het werk","de zon schijnt en het is een mooie dag","wij drinken samen een kop koffie in de stad","na het eten lees ik nog een goed boek","het regent buiten dus blijven we lekker thuis","mijn vriend woont in een klein huis aan het water","vanavond kijken we een film met de hele familie","oefening baart kunst dus blijf rustig doorgaan","een snelle bruine vos springt over de luie hond"];
+const L=[
+{n:"Basisrij",d:"a s d f j k l ;",k:"asdfjkl;",f:"fj"},
+{n:"Basisrij + g h",d:"wijsvingers",k:"asdfghjkl;",f:"gh"},
+{n:"Bovenrij",d:"q w e r t y u i o p",k:"qwertyuiopasdfghjkl;",f:"qwertyuiop"},
+{n:"Onderrij",d:"z x c v b n m , . /",k:"zxcvbnm,./asdfghjkl;",f:"zxcvbnm,."},
+{n:"Alle letters",d:"mix",k:"abcdefghijklmnopqrstuvwxyz",f:""},
+{n:"Woorden",d:"Nederlands",w:1},
+{n:"Zinnen",d:"Nederlands",z:1},
+{n:"Hoofdletters",d:"shift-toets",c:1,h:1},
+{n:"Cijfers",d:"0 t/m 9",c:1,g:1},
+{n:"Leestekens",d:". , : ! ? ( )",c:1,p:1},
+{n:"Alles samen",d:"eindbaas",c:1,a:1},
+{n:"60 seconden",d:"tijdsuitdaging",t:60,z:1},
+{n:"Zwakke toetsen",d:"jouw foutjes",x:1}];
+const $=id=>document.getElementById(id);
+let M={xp:0,streak:0,last:"",hi:0},E={};
+try{M=Object.assign(M,JSON.parse(localStorage.getItem("tt-meta")||"{}"))}catch(e){}
+try{E=JSON.parse(localStorage.getItem("tt-err")||"{}")}catch(e){}
+const td=()=>new Date().toLocaleDateString("sv"),yd=()=>new Date(Date.now()-864e5).toLocaleDateString("sv");
+let D={d:"",s:0},ses=0,lastKey=0,BR=20;try{const b=localStorage.getItem("tt-br");if(b!==null)BR=Math.max(0,Math.min(180,+b||0))}catch(e){}try{D=Object.assign(D,JSON.parse(localStorage.getItem("tt-day")||"{}"))}catch(e){}
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function updClk(){const c=$("clk");if(c)c.textContent="⏱ "+fmt(ses)+" sessie · "+fmt(D.d===td()?D.s:0)+" vandaag"+(BR>0?" · pauze over "+fmt(BR*60-ses%(BR*60)):"")}
+setInterval(()=>{if(Date.now()-lastKey<15000){if(D.d!==td()){D.d=td();D.s=0}D.s++;ses++;if(D.s%5==0)try{localStorage.setItem("tt-day",JSON.stringify(D))}catch(e){}if(BR>0&&ses>0&&ses%(BR*60)==0)$("brk").style.display="block"}updClk()},1000);
+const R=[[0,"Beginner"],[100,"Leerling"],[300,"Typer"],[700,"Vingervlug"],[1500,"Typist"],[3000,"Pro"],[6000,"Meester"],[10000,"Legende"]];
+function rk(x){let i=0;while(i+1<R.length&&x>=R[i+1][0])i++;return i}
+function renderHdr(){const i=rk(M.xp),nx=R[i+1],lo=R[i][0],p=nx?(M.xp-lo)/(nx[0]-lo)*100:100,s=(M.last===td()||M.last===yd())?M.streak:0;
+ $("hdr").innerHTML=`<div><div class="rk">🏅 ${R[i][1]}</div><div class="m">${M.xp} XP${nx?" · nog "+(nx[0]-M.xp)+" tot "+nx[1]:" · hoogste rang!"}</div></div><div class="bar"><i style="width:${p}%"></i></div><div class="m">🔥 ${s} ${s==1?"dag":"dagen"} op rij<br>⚡ topsnelheid ${M.hi} wpm<br><span id="clk"></span></div>`;updClk()}
+function award(w,a,s,n,b){
+ let st=false;b=b||0;
+ if(M.last!==td()){M.streak=(M.last===yd())?M.streak+1:1;M.last=td();st=true;b+=Math.min(M.streak,10)*3}
+ const g=Math.round(n*Math.pow(a/100,2)/2)+b,before=rk(M.xp);
+ M.xp+=g;if(a>=90&&w>M.hi)M.hi=w;
+ if(L[cur].x&&a>=95)for(const k in E)E[k]=Math.floor(E[k]/2);
+ try{localStorage.setItem("tt-meta",JSON.stringify(M));localStorage.setItem("tt-err",JSON.stringify(E))}catch(e){}
+ renderHdr();
+ return " · +"+g+" XP"+(st&&M.streak>1?" (🔥 "+M.streak+" dagen op rij)":"")+(rk(M.xp)>before?" 🎉 Nieuwe rang: "+R[rk(M.xp)][1]+"!":"")}
+let cur=0,txt="",pos=0,err=0,okc=0,t0=0,done=false,best={};
+try{best=JSON.parse(localStorage.getItem("tt-best")||"{}")}catch(e){}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function gen(l){
+ const cap=s=>s[0].toUpperCase()+s.slice(1);
+ if(l.x){const ks=Object.entries(E).filter(e=>e[0]!==" "&&e[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6).map(e=>e[0]);const k=ks.length?ks:[..."asdfjkl;"];let o=[];while(o.join(" ").length<48){let n=2+Math.floor(Math.random()*4),w="";for(let i=0;i<n;i++)w+=rnd(k);o.push(w)}return o.join(" ")}
+ if(l.t){let o=[];while(o.join(" ").length<500)o.push(rnd(S));return o.join(" ")}
+ if(l.h){let o=[];for(let i=0;i<8;i++)o.push(Math.random()<.4?rnd(NM):cap(rnd(W)));return o.join(" ")}
+ if(l.g){let o=[];for(let i=0;i<9;i++){let n=2+Math.floor(Math.random()*3),w="";for(let j=0;j<n;j++)w+=Math.floor(Math.random()*10);o.push(w)}return o.join(" ")}
+ if(l.p){return [rnd(P),rnd(P),rnd(P)].join(" ")}
+ if(l.a){return [rnd(P),cap(rnd(S))+".",rnd(P),cap(rnd(S))+"."].join(" ")}
+ if(l.z){return [rnd(S),rnd(S),rnd(S)].join(" ")}
+ if(l.w){let o=[];for(let i=0;i<8;i++)o.push(rnd(W));return o.join(" ")}
+ let o=[];while(o.join(" ").length<48){let n=2+Math.floor(Math.random()*4),w="";
+  for(let i=0;i<n;i++){w+=(l.f&&Math.random()<.55)?rnd([...l.f]):rnd([...l.k])}o.push(w)}
+ return o.join(" ")}
+function buildKb(){
+ const rows=["1234567890","qwertyuiop","asdfghjkl;","zxcvbnm,./"];let h="";
+ rows.forEach((r,ri)=>{h+='<div class="row">'+(ri==3?'<div class="k sh" data-k="shiftL" style="background:var(--f8)">⇧ shift</div>':"")+[...r].map(c=>`<div class="k" data-k="${c}" style="background:var(--f${F[c]})">${c}</div>`).join("")+(ri==3?'<div class="k sh r" data-k="shiftR" style="background:var(--f8)">shift ⇧</div>':"")+"</div>"});
+ h+=`<div class="row" style="margin:0"><div class="k sp" data-k=" " style="background:var(--f8)">spatie</div></div>`;
+ $("kb").innerHTML=h;
+ $("legend").innerHTML=FN.map((n,i)=>`<span><i style="background:var(--f${i})"></i>${n}</span>`).join("")}
+function menu(){
+ $("lessons").innerHTML=L.map((l,i)=>`<button class="${i==cur?"on":""}" data-i="${i}">${i+1}. ${l.n} ${"★".repeat(best[i]||0)}<small>${l.d}</small></button>`).join("");
+ document.querySelectorAll("#lessons button").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;start()})}
+function render(){
+ let h="";[...txt].forEach((c,i)=>{h+=`<span class="${i<pos?"d":i==pos?"c":""}" id="c${i}">${c}</span>`});
+ $("text").innerHTML=h;
+ document.querySelectorAll(".k").forEach(k=>k.classList.remove("next"));
+ const ci=pos<txt.length?info(txt[pos]):null;const nk=ci?document.querySelector(`.k[data-k="${ci.base}"]`):null;
+ if(nk){nk.classList.add("next");const sk=ci.sh&&document.querySelector(`.k[data-k="${ci.sh}"]`);if(sk)sk.classList.add("next");const c=txt[pos];$("hint").textContent=(c==" "?"Spatie":c)+" → "+(ci.sh?(ci.sh=="shiftR"?"Shift met rechter pink + ":"Shift met linker pink + ")+FN[F[ci.base]].toLowerCase():FN[F[ci.base]])}}
+function stats(){
+ const m=t0?(Date.now()-t0)/60000:0;
+ $("wpm").textContent=m>0?Math.round(pos/5/m):0;
+ const t=okc+err;$("acc").textContent=t?Math.round(okc/t*100):100;
+ $("prog").textContent=Math.round(pos/txt.length*100);if(L[cur].t)$("tm").textContent=Math.max(0,L[cur].t-Math.floor(t0?(Date.now()-t0)/1000:0))}
+function start(){
+ txt=gen(L[cur]);pos=0;err=0;okc=0;t0=0;done=false;
+ $("res").style.display="none";$("play").style.display="block";$("tw").style.display=L[cur].t?"inline":"none";
+ menu();render();stats()}
+function finish(){
+ done=true;const tl=L[cur].t,m=Math.min(Date.now()-t0,tl?tl*1000:1e12)/60000,w=Math.round((tl?pos:txt.length)/5/m),a=Math.round(okc/(okc+err)*100);if(tl){let r={};try{r=JSON.parse(localStorage.getItem("tt-rec")||"{}")}catch(e){}const nw=w>(r.w||0);if(nw){r.w=w;try{localStorage.setItem("tt-rec",JSON.stringify(r))}catch(e){}}$("play").style.display="none";$("res").style.display="block";$("stars").textContent=nw?"🏆":"⏱️";$("rt").textContent=nw?"Nieuw record!":"Tijd om!";$("rs").textContent=w+" woorden per minuut · "+a+"% nauwkeurig · record: "+r.w+" wpm"+award(w,a,0,pos,nw?25:0);menu();return}
+ const s=a>=97?3:a>=90?2:a>=75?1:0;
+ if(s>(best[cur]||0)){best[cur]=s;try{localStorage.setItem("tt-best",JSON.stringify(best))}catch(e){}}
+ $("play").style.display="none";$("res").style.display="block";
+ $("stars").textContent="★".repeat(s)+"☆".repeat(3-s);
+ $("rt").textContent=s==3?"Uitstekend!":s==2?"Goed gedaan!":s==1?"Prima, blijf oefenen":"Probeer het nog eens rustiger";
+ $("rs").textContent=w+" woorden per minuut · "+a+"% nauwkeurig"+award(w,a,s,txt.length,s*10)+(s==0?" (haal minimaal 75% voor een ster)":"");
+ menu()}
+document.addEventListener("keydown",e=>{
+ if(done||e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key;if(k.length!==1)return;
+ e.preventDefault();lastKey=Date.now();if(!t0)t0=Date.now();
+ const kb=info(k).base,kel=[...document.querySelectorAll(".k")].find(x=>x.dataset.k===kb);
+ if(kel){kel.classList.add("hit");setTimeout(()=>kel.classList.remove("hit"),120)}
+ if((L[cur].c?k:k.toLowerCase())===txt[pos]){okc++;pos++;if(pos>=txt.length){stats();finish();return}render()}
+ else{err++;{const x=txt[pos].toLowerCase();E[x]=(E[x]||0)+1}const c=$("c"+pos);if(c){c.classList.add("e");setTimeout(()=>c.classList.remove("e"),250)}}
+ stats()});
+setInterval(()=>{if(t0&&!done){stats();const t=L[cur].t;if(t&&Date.now()-t0>=t*1000)finish()}},500);
+$("again").onclick=start;
+$("next").onclick=()=>{cur=(cur+1)%L.length;start()};
+{const i=$("brin");i.value=BR;i.addEventListener("change",()=>{BR=Math.max(0,Math.min(180,Math.floor(+i.value)||0));i.value=BR;try{localStorage.setItem("tt-br",BR)}catch(e){}updClk()})}$("brkok").onclick=()=>{$("brk").style.display="none"};buildKb();renderHdr();start();
+</script></body></html>

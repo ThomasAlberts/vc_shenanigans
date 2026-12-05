@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Assessment trainer</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--tx:#17212b;--mu:#5f6c7a;--bd:#d5dce4;--ac:#0b7a75;--ok:#1b8a4b;--no:#c9372f;--okb:#e3f5ea;--nob:#fbe7e5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181e;--card:#1a232c;--tx:#e8edf2;--mu:#98a5b3;--bd:#2c3945;--ac:#3cc4bb;--ok:#4cc27d;--no:#ff7a70;--okb:#173a28;--nob:#44201e}}
+:root[data-theme="dark"]{--bg:#12181e;--card:#1a232c;--tx:#e8edf2;--mu:#98a5b3;--bd:#2c3945;--ac:#3cc4bb;--ok:#4cc27d;--no:#ff7a70;--okb:#173a28;--nob:#44201e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:8px 0 4px;letter-spacing:-.01em}
+.mu{color:var(--mu)}
+button,select{font:inherit;color:inherit}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:10px 0}
+.set{display:flex;gap:16px;flex-wrap:wrap}
+.set label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu)}
+select{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}
+.m{display:block;width:100%;text-align:left;cursor:pointer;margin:10px 0}
+.m b{display:block;font-size:18px}
+.m:hover{border-color:var(--ac)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top span{font-variant-numeric:tabular-nums}
+.ghost{background:none;border:0;color:var(--ac);cursor:pointer;padding:6px 0}
+.pri{background:var(--ac);color:var(--bg);border:0;border-radius:10px;padding:10px 20px;cursor:pointer;font-weight:600}
+.seq{font-size:24px;font-weight:600;margin:6px 0 14px;overflow-wrap:anywhere}
+.ctr{text-align:center;margin:12px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.qm{width:48px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--bd);font-size:22px;font-weight:600}
+.op{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--bd);border-radius:10px;padding:11px 12px;margin:6px 0;cursor:pointer}
+.op i{font-style:normal;font-weight:700;color:var(--mu);width:18px}
+.op.ok{border-color:var(--ok);background:var(--okb)}
+.op.no{border-color:var(--no);background:var(--nob)}
+.op:disabled{cursor:default}
+.og{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.og .op{flex-direction:column;justify-content:center;margin:0}
+.fb{margin-top:14px;padding:12px;border-radius:10px}
+.fb.ok{background:var(--okb)}.fb.no{background:var(--nob)}
+.fb p{margin:4px 0 12px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.dots b{width:22px;height:22px;border-radius:50%;background:var(--no)}
+.dots b.y{background:var(--ok)}
+svg{max-width:100%;height:auto}
+</style></head>
+<body><main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const NF=n=>String(+n.toFixed(4)).replace(".",",");
+const uniq=(a,c,k)=>{const s=new Set([String(a)]),o=[];for(const x of shuf(c)){if(!s.has(String(x))){s.add(String(x));o.push(x);if(o.length==k)break}}return o};
+const gcd=(a,b)=>b?gcd(b,a%b):a,lcm=(a,b)=>a/gcd(a,b)*b;
+function nopts(a,w){const d=uniq(a,w,3);let i=3;while(d.length<3){if(!d.includes(a+i))d.push(a+i);i++}return shuf([a,...d]).map(v=>({l:String(v),ok:v===a}))}
+/* Numbers */
+const NUM=[
+()=>{const s=R(-5,20),d=pick([2,3,4,5,6,7,-2,-3,-4,-5]),q=[...Array(7)].map((_,i)=>s+d*i),a=q[6];return{q:q.slice(0,6),a,w:[a+d,a-d,a+1,a-1,a+2*d],e:`Elke stap ${d>0?"+":"−"}${Math.abs(d)}.`}},
+()=>{const r=pick([2,3]),dn=Math.random()<.5,s=R(1,3),b=[...Array(7)].map((_,i)=>s*r**i),q=dn?b.reverse():b,a=q[6];return{q:q.slice(0,6),a,w:[a+r,a-r,a*2,a+1,a-1],e:`Elke stap ${dn?"÷":"×"} ${r}.`}},
+()=>{const k=pick([2,3]),c=pick([-3,-2,-1,1,2,3]),q=[R(1,5)];for(let i=0;i<5;i++)q.push(q[i]*k+c);const a=q[5];return{q:q.slice(0,5),a,w:[a+1,a-1,a+k,a-k,q[4]*k],e:`Elke stap × ${k} ${c<0?"−":"+"} ${Math.abs(c)}.`}},
+()=>{const g=pick([1,2]),q=[R(1,6)];let d=R(1,3);for(let i=0;i<6;i++){q.push(q[i]+d);d+=g}const a=q[6];return{q:q.slice(0,6),a,w:[a+1,a-1,a+g,a-g,a+2],e:`De verschillen worden steeds ${g} groter.`}},
+()=>{const q=[R(1,4),R(1,5)];for(let i=2;i<8;i++)q.push(q[i-1]+q[i-2]);const a=q[7];return{q:q.slice(0,7),a,w:[a+1,a-1,q[6]*2,a+2,a-3],e:"Elk getal is de som van de twee vorige."}},
+()=>{const n=R(1,4),q=[...Array(7)].map((_,i)=>(n+i)**2),a=q[6];return{q:q.slice(0,6),a,w:[a+1,a-1,a+n,a-n,a+3],e:`Kwadraten: ${n}², ${n+1}², ${n+2}², …`}},
+()=>{const A=R(2,12),B=R(2,12),p=pick([1,2,3,-1,-2]),r=pick([1,2,-1,-2]),q=[...Array(8)].map((_,i)=>i%2?B+r*(i-1)/2:A+p*i/2),a=q[7];return{q:q.slice(0,7),a,w:[a+1,a-1,a+2,a-2,q[6]+p],e:`Twee reeksen door elkaar: 1e, 3e, 5e… ${p>0?"+":"−"}${Math.abs(p)}; 2e, 4e, 6e… ${r>0?"+":"−"}${Math.abs(r)}.`}},
+()=>{const k=pick([2,3,4,5,6,8]),q=[R(3,12)];for(let i=1;i<7;i++)q.push(i%2?q[i-1]*2:q[i-1]+k);const a=q[6];return{q:q.slice(0,6),a,w:[a+1,a-1,a+k,a-k,q[5]*2],e:`Afwisselend × 2 en + ${k}.`}}];
+const numQ=()=>{const g=pick(NUM)();return{p:`<div class="seq">${g.q.join(", ")}, ?</div>`,o:nopts(g.a,g.w),e:`${g.e} Het antwoord is ${g.a}.`}};
+/* Verbal */
+const VB=[
+["… staat tot album als scène staat tot …","nummer/film","artiest/volgorde;hoes/kort;nummer/fragment;artiest/oscar","Een nummer is een onderdeel van een album, een scène is een onderdeel van een film."],
+["boek staat tot uitgeverij als … staat tot …","kunst/galerie","winkel/oplage;auteur/winst;drogist/zonnebrand;auteur/schrijver","Een uitgeverij brengt boeken naar het publiek, een galerie doet dat met kunst."],
+["… staat tot rechts als horizontaal staat tot …","links/verticaal","links/diagonaal;rechtdoor/diagonaal;rechtdoor/verticaal;boven/onder","Tegenstellingen: links is het omgekeerde van rechts, verticaal van horizontaal."],
+["… staat tot hier als altijd staat tot …","overal/nooit","soms/nooit;daar/nu;daar/soms;overal/nu","Overal is het ruime tegenovergestelde van hier, nooit het tegenovergestelde van altijd."],
+["… staat tot fiets als auto staat tot …","pad/weg","mes/snijden;band/raam;pad/route;vervoer/file","Een fiets rijdt over een pad, een auto over een weg."],
+["… staat tot universiteit als bewaker staat tot …","professor/gevangenis","college/gevangenis;professor/gevangene;college/school;student/bajesklant","Beroep en werkplek: een professor werkt op een universiteit, een bewaker in een gevangenis."],
+["arts staat tot ziekenhuis als … staat tot …","cassière/supermarkt","infuus/maaltijd;rechter/gevangenis;auto/fiets;postbode/supermarkt","Beroep en werkplek: een arts werkt in een ziekenhuis, een cassière in een supermarkt."],
+["… staat tot bereik als dynamo staat tot …","antenne/stroom","telefoon/opwinden;brug/licht;telefoon/licht;antenne/fiets","Functioneel: een antenne zorgt voor bereik, een dynamo wekt stroom op."],
+["lengte staat tot meter als … staat tot …","gewicht/kilo","klein/groot;gewicht/gram;weegschaal/kilo;licht/zwaar","Een grootheid en de standaardeenheid waarmee je die meet."],
+["… staat tot ochtend als avond staat tot …","ontbijt/diner","thee/koffie;thee/diner;yoghurt/soep;ontbijt/dessert","De maaltijd die bij dat moment van de dag hoort."],
+["… staat tot papier als graan staat tot …","hout/brood","wit/boer;vel/mais;boom/brood;hout/mais","Grondstof en het product dat daarvan gemaakt wordt."],
+["… staat tot orde als rechter staat tot …","politie/wet","misdrijf/veroordelen;politie/gevangenis;misdrijf/wet;gevangenis/gerechtshof","De politie handhaaft de orde, een rechter spreekt recht op basis van de wet."],
+["… staat tot vingers als ruiken staat tot …","aanraken/neus","aanraken/voelen;slaan/gezicht;ring/neus;ring/bloem","Je raakt iets aan met je vingers, je ruikt met je neus."],
+["… staat tot dag als donker staat tot …","licht/nacht","licht/schemering;maand/helder;zon/schemering;maand/week","Licht hoort bij de dag, donker bij de nacht."]];
+const verQ=()=>{const[v,ok,w,e]=S.pool[S.i%S.pool.length],f=x=>x.split("/").join(" – ");return{p:`<div class="seq">${v}</div>`,o:shuf([ok,...w.split(";")]).map(x=>({l:`<span>${f(x)}</span>`,ok:x===ok})),e:`${e} Juist: ${f(ok)}.`}};
+/* Calculation */
+function co(a,w,f){const num=typeof a=="number",r=x=>num?+x.toFixed(4):x;a=r(a);const g=Math.random()<.2,k=g?4:3,d=uniq(a,w.map(r),k);let i=1;while(d.length<k){const c=num?r(a+i*.5):`${i+1}/${i+2}`;i++;if(c!==a&&!d.includes(c))d.push(c)}
+const o=shuf((g?d:[a,...d]).map(v=>({l:f(v),ok:!g&&v===a})));o.push({l:"Geen van deze",ok:g});return o}
+const PC=[10,20,25,30,40,50,60,70,75,80];
+function fracCmp(){const N=pick([1,2]),val=x=>x[0]/x[1]+x[2]/x[3],lab=x=>`${x[0]}/${x[1]} + ${x[2]}/${x[3]}`;for(let t=0;t<3000;t++){const L=[];for(let i=0;i<4;i++){const d1=R(2,9),d2=R(2,9);L.push([R(1,d1),d1,R(1,d2*(N==2?2:1)),d2])}
+const b=L.filter(x=>val(x)<N);if(b.length>1)continue;const o=L.map(x=>({l:lab(x),ok:x===b[0]}));o.push({l:"Geen van deze",ok:!b.length});return{p:`Welke som is kleiner dan ${N}?`,o,e:L.map(x=>`${lab(x)} = ${NF(val(x))}`).join("; ")+"."}}}
+const CAL=[
+()=>{let p,q,N,a;do{p=pick(PC);q=pick(PC);N=pick([16,18,19,20,40,50,60,80,90,120,150,180,200]);a=N*p*q/10000}while(Math.abs(a*100-Math.round(a*100))>1e-9);return{p:`Hoeveel is ${p} procent van ${q} procent van ${N}?`,o:co(a,[a*1.2,a*.8,a+.5,a-.35,N*p/100,N*q/100],NF),e:`Eerst ${q}% van ${N} = ${NF(N*q/100)}, dan ${p}% daarvan = ${NF(a)}.`}},
+()=>{const s=shuf([2,3,4,5,6,8,9,10,12,15,18]).slice(0,3),a=s.reduce(lcm),m=Math.max(...s);if(a>400)return CAL[1]();return{p:`Wat is het kleinste getal dat precies deelbaar is door: ${s.join(", ")}?`,o:co(a,[a*2,Math.round(a/2),s[0]*s[1]*s[2],m*2,a+m,a-s[0]],String),e:`Zoek het kleinste gemeenschappelijke veelvoud: ${a}.`}},
+()=>{const a=R(2,9),b=R(2,5),q=R(1,8),c=R(2,9),x=a+b*q;return{p:`( -${a} + ? ) : ${b} + ${c} = ${q+c}`,o:co(x,[x+b,x-b,x+1,x-1,x+a,q+c],String),e:`${q+c} − ${c} = ${q}; ${q} × ${b} = ${b*q}; ${b*q} + ${a} = ${x}.`}},
+fracCmp,
+()=>{const b=R(2,9),d=R(2,9),a=R(1,b),c=R(1,d),mul=Math.random()<.5,F=(n,m)=>{const g=gcd(n,m);return`${n/g}/${m/g}`},ans=mul?F(a*c,b*d):F(a*d+c*b,b*d),w=mul?[F(a+c,b+d),F(a*d,b*c),F(a*c,b+d),F(a+c,b*d),F(a*c+1,b*d)]:[F(a+c,b+d),F(a+c,b*d),F(a*d+c*b+1,b*d),F(a*d+c*b,b+d),F(a*c,b*d)];return{p:`${a}/${b} ${mul?"×":"+"} ${c}/${d} =`,o:co(ans,w,x=>x),e:mul?"Teller × teller en noemer × noemer, daarna vereenvoudigen.":"Maak de noemers gelijk, tel de tellers op en vereenvoudig.",}},
+()=>{const a=pick([.02,.03,.04,.05,.06,.08,.4,1.5,2.5]),x=pick([.2,.02,.3,.003,.5,.25,.4,.12]),pr=a*x;return{p:`${NF(a)} × ? = ${NF(pr)}`,o:co(x,[x*10,x/10,x*2,x/2,x+.01,x+.1],NF),e:`${NF(pr)} : ${NF(a)} = ${NF(x)}.`}},
+()=>{const d=R(0,9),r=R(10,99),p=R(1,6),B=p*1000+d*100+r,C=R(1000,2500),A=B+C;return{p:`${A} − ${p}?${r} = ${C}`,o:co(d,[0,1,2,3,4,5,6,7,8,9],String),e:`${A} − ${C} = ${B}, dus het ontbrekende cijfer is ${d}.`}}];
+const calQ=()=>pick(CAL)();
+/* Spatial */
+const SY=[["●","#e4572e"],["■","#2f6fe4"],["★","#d99a00"],["✚","#1f9d55"],["◆","#8e44ad"],["✖","#d6336c"]];
+const face=(m,i)=>`<g transform="matrix(${m})"><rect width="1" height="1" fill="#fff" stroke="#333" stroke-width=".05"/><text x=".5" y=".52" font-size=".6" text-anchor="middle" dominant-baseline="central" fill="${SY[i][1]}" font-family="sans-serif">${SY[i][0]}</text></g>`;
+const cube=(t,f,r)=>{const s=48,k=24,h=41.57;return`<svg viewBox="-45 -99 90 103" width="112">${face(`${h} ${-k} ${h} ${k} ${-h} ${-k-s}`,t)}${face(`${h} ${k} 0 ${s} ${-h} ${-k-s}`,f)}${face(`${h} ${-k} 0 ${s} 0 ${-s}`,r)}</svg>`};
+const net=a=>{const P={U:[1,0],L:[0,1],F:[1,1],R:[2,1],B:[3,1],D:[1,2]};return`<svg viewBox="-2 -2 124 94" width="200">`+Object.entries(P).map(([k,[x,y]])=>face(`30 0 0 30 ${x*30} ${y*30}`,a[k])).join("")+"</svg>"};
+const spaQ=()=>{const p=shuf([0,1,2,3,4,5]),a={U:p[0],L:p[1],F:p[2],R:p[3],B:p[4],D:p[5]},op={U:"D",D:"U",L:"R",R:"L",F:"B",B:"F"},T=["U","F","R"],rp=i=>{const t=T.slice();t[i]=op[t[i]];return t};
+const c=[[1,0,2],[0,2,1],[2,1,0]].map(o=>o.map(j=>T[j])).concat([0,1,2].map(rp)),w=shuf(c).slice(0,3),g=k=>SY[a[k]][0];
+return{vis:1,p:`Welke kubus kan gevouwen worden uit dit net?<div class="ctr">${net(a)}</div>`,o:shuf([T,...w]).map(t=>({l:cube(...t.map(k=>a[k])),ok:t===T})),e:`Als je ${g("F")} als voorkant neemt, zit ${g("U")} bovenop en ${g("R")} rechts. Tegenover elkaar liggen ${g("U")}/${g("D")}, ${g("L")}/${g("R")} en ${g("F")}/${g("B")}. Let op de volgorde van de drie zichtbare vlakken: die kan niet gespiegeld zijn.`}};
+/* Abstract */
+const TR=[["draait steeds 90° met de klok mee",(g,r,c)=>g[(4-c)*5+r]],["draait steeds 90° tegen de klok in",(g,r,c)=>g[c*5+4-r]],["schuift steeds één vakje naar rechts (en komt links weer binnen)",(g,r,c)=>g[r*5+(c+4)%5]],["schuift steeds één vakje naar beneden (en komt boven weer binnen)",(g,r,c)=>g[((r+4)%5)*5+c]],["schuift steeds schuin naar rechtsonder",(g,r,c)=>g[((r+4)%5)*5+(c+4)%5]],["spiegelt steeds links-rechts",(g,r,c)=>g[r*5+4-c]],["wisselt steeds om: gevuld wordt leeg en andersom",(g,r,c)=>1-g[r*5+c]]];
+const ap=(f,g)=>g.map((_,i)=>f(g,i/5|0,i%5));
+const grid=(g,w)=>{let s=`<svg viewBox="0 0 50 50" width="${w}"><rect width="50" height="50" fill="#fff" stroke="#333"/><path d="M10 0V50M20 0V50M30 0V50M40 0V50M0 10H50M0 20H50M0 30H50M0 40H50" stroke="#aaa" stroke-width=".5"/>`;g.forEach((v,i)=>{if(v)s+=`<circle cx="${i%5*10+5}" cy="${(i/5|0)*10+5}" r="3.8" fill="#222"/>`});return s+"</svg>"};
+const absQ=()=>{for(;;){const[t,f]=pick(TR),g=Array(25).fill(0);shuf([...Array(25).keys()]).slice(0,R(5,6)).forEach(i=>g[i]=1);const q=[g];for(let i=0;i<4;i++)q.push(ap(f,q[i]));const a=q[4],k=x=>x.join(""),tw=()=>{const v=a.slice(),on=[],off=[];v.forEach((x,i)=>(x?on:off).push(i));v[pick(on)]=0;v[pick(off)]=1;return v};
+const seen=new Set([k(a)]),d=[];for(const x of shuf(TR.map(([,h])=>ap(h,q[3])).concat([tw(),tw(),tw(),tw()]))){if(!seen.has(k(x))){seen.add(k(x));d.push(x)}if(d.length==3)break}
+if(d.length<3||k(q[3])==k(a))continue;return{vis:1,p:`<div class="row">${q.slice(0,4).map(x=>grid(x,58)).join("")}<span class="qm">?</span></div>Welke figuur komt op de plek van het vraagteken?`,o:shuf([a,...d]).map(x=>({l:grid(x,84),ok:x===a})),e:`De figuur ${t}. Pas die stap toe op het laatste plaatje.`}}};
+/* App */
+const K={num:{t:"Numbers",s:"cijferreeksen",d:"Vind het ontbrekende getal in de reeks.",g:numQ,sec:25},ver:{t:"Verbal",s:"analogieën",d:"Vind het paar met hetzelfde verband.",g:verQ,sec:15},cal:{t:"Calculation",s:"redactiesommen",d:"Breuken, procenten, kgv en ontbrekende getallen.",g:calQ,sec:30},spa:{t:"Spatial",s:"ruimtelijke figuren",d:"Welke kubus kun je vouwen uit het net?",g:spaQ,sec:40},abs:{t:"Abstract",s:"figuurreeksen",d:"Ontdek de regel en kies de volgende figuur.",g:absQ,sec:40}};
+let S={};
+function home(){clearInterval(S.iv);S={};$("#app").innerHTML=`<h1>Assessment trainer</h1><p class="mu">Oefen de vijf onderdelen. Je krijgt elke keer nieuwe vragen, met uitleg na elk antwoord.</p><div class="card set"><label>Aantal vragen<select id="n"><option>10</option><option selected>15</option><option>20</option></select></label><label>Modus<select id="md"><option value="0">Oefenen, zonder tijdsdruk</option><option value="1">Test, met tijdslimiet</option></select></label></div>${Object.entries(K).map(([k,v])=>`<button class="card m" onclick="go('${k}')"><b>${v.t}, ${v.s}</b><span class="mu">${v.d}</span></button>`).join("")}`}
+function go(k){clearInterval(S.iv);const n=+($("#n")?$("#n").value:S.n),md=$("#md")?+$("#md").value:S.md;S={k,n,md,i:0,sc:0,res:[],t:Date.now(),lim:n*K[k].sec,pool:shuf(VB)};S.iv=setInterval(tick,1000);show()}
+function tick(){const e=(Date.now()-S.t)/1000,c=$("#clk");if(S.md&&e>=S.lim)return fin(1);const x=Math.round(S.md?S.lim-e:e);if(c)c.textContent=`${Math.floor(x/60)}:${String(x%60).padStart(2,"0")}`}
+function show(){S.done=0;S.q=K[S.k].g();const q=S.q;$("#app").innerHTML=`<div class="top"><button class="ghost" onclick="home()">Menu</button><span>Vraag ${S.i+1} van ${S.n}</span><span id="clk"></span></div><div class="card"><div>${q.p}</div><div class="${q.vis?"og":""}" style="margin-top:12px">${q.o.map((o,j)=>`<button class="op" onclick="ans(${j})">${q.vis?"":`<i>${"ABCDE"[j]}</i>`}${o.l}</button>`).join("")}</div><div id="fb"></div></div>`;tick();window.scrollTo(0,0)}
+function ans(j){if(S.done)return;S.done=1;const q=S.q,ok=q.o[j].ok,b=document.querySelectorAll(".op");b.forEach((e,i)=>{e.disabled=true;if(q.o[i].ok)e.classList.add("ok");else if(i==j)e.classList.add("no")});S.res.push(ok);if(ok)S.sc++;const last=S.i+1>=S.n;$("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"Goed.":"Niet juist."}</b><p>${q.e}</p><button class="pri" onclick="nxt()">${last?"Bekijk resultaat":"Volgende vraag"}</button></div>`;$("#fb").scrollIntoView({block:"nearest",behavior:"smooth"})}
+function nxt(){S.i++;S.i>=S.n?fin(0):show()}
+function fin(to){clearInterval(S.iv);const m=S.res.length,e=(Date.now()-S.t)/1000;$("#app").innerHTML=`<h1>${S.sc} van ${m} goed</h1><p class="mu">${to?"De tijd is om. ":""}Gemiddeld ${m?Math.round(e/m):0} seconden per vraag. ${K[S.k].t}: ${K[S.k].s}.</p><div class="dots">${S.res.map(x=>`<b class="${x?"y":""}"></b>`).join("")}</div><button class="pri" onclick="go('${S.k}')">Nog een ronde</button> <button class="ghost" onclick="home()">Terug naar menu</button>`}
+/* ===== uitbreiding: meer variatie ===== */
+const un=(a,n)=>shuf(a).slice(0,n),dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+/* Verbal */
+const REL=[["tegenstelling",[["heet","koud"],["groot","klein"],["dag","nacht"],["vroeg","laat"],["open","dicht"],["rijk","arm"],["snel","langzaam"],["licht","donker"]]],
+["beroep en werkplek",[["arts","ziekenhuis"],["bakker","bakkerij"],["leraar","school"],["rechter","rechtbank"],["kok","keuken"],["agent","politiebureau"],["boer","boerderij"],["piloot","cockpit"]]],
+["deel en geheel",[["wiel","auto"],["blad","boom"],["pagina","boek"],["vinger","hand"],["kamer","huis"],["schakel","ketting"],["scène","film"],["noot","lied"]]],
+["grootheid en eenheid",[["lengte","meter"],["tijd","seconde"],["gewicht","kilo"],["spanning","volt"],["inhoud","liter"],["vermogen","watt"],["temperatuur","graad"],["frequentie","hertz"]]],
+["gereedschap en functie",[["mes","snijden"],["pen","schrijven"],["bezem","vegen"],["hamer","timmeren"],["naald","naaien"],["schaar","knippen"],["zaag","zagen"],["kwast","schilderen"]]],
+["jong en volwassen",[["veulen","paard"],["kalf","koe"],["lam","schaap"],["kuiken","kip"],["pup","hond"],["kitten","kat"],["big","varken"]]],
+["dier en geluid",[["hond","blaffen"],["koe","loeien"],["kat","miauwen"],["paard","hinniken"],["schaap","blaten"],["haan","kraaien"],["uil","hoeien"],["kikker","kwaken"]]],
+["grondstof en product",[["hout","papier"],["graan","brood"],["melk","kaas"],["druif","wijn"],["zand","glas"],["olijf","olie"],["cacao","chocolade"],["katoen","kleding"]]],
+["gradatie",[["mooi","prachtig"],["boos","woedend"],["nat","doorweekt"],["moe","uitgeput"],["bang","doodsbang"],["klein","minuscuul"],["lekker","heerlijk"],["groot","enorm"]]]];
+const anaQ=()=>{const[r,P]=pick(REL),[x,y]=un(P,2),O=REL.filter(z=>z[0]!=r).flatMap(z=>z[1].map(p=>p[1])),w=uniq(y[1],[...un(P.map(p=>p[1]),4),...un(O,4)],4);return{p:`<div class="seq">${x[0]} staat tot ${x[1]} als ${y[0]} staat tot …</div>`,o:shuf([y[1],...w]).map(v=>({l:v,ok:v===y[1]})),e:`Verband: ${r}. ${x[0]} → ${x[1]}, dus ${y[0]} → ${y[1]}.`}};
+const SYN=[["kalm","rustig"],["ruzie","twist"],["moeilijk","lastig"],["beginnen","aanvangen"],["huilen","wenen"],["gering","klein"],["koppig","halsstarrig"],["vermoeid","moe"],["overleggen","beraadslagen"],["beloven","toezeggen"],["zuinig","spaarzaam"],["bedroefd","treurig"],["lawaai","kabaal"],["ontwijken","vermijden"]];
+const ANT=[["gierig","vrijgevig"],["aanwezig","afwezig"],["toenemen","afnemen"],["trots","bescheiden"],["ruim","krap"],["vriend","vijand"],["glad","ruw"],["vermoeid","energiek"],["zeldzaam","gewoon"],["stijgen","dalen"],["voorzichtig","roekeloos"],["dapper","laf"],["verleden","toekomst"],["verzwakken","versterken"]];
+const wq=(L,t)=>{const[w,a]=pick(L),d=uniq(a,L.map(x=>x[1]),4);return{p:`<div class="seq">${t} “${w}”?</div>`,o:shuf([a,...d]).map(v=>({l:v,ok:v===a})),e:`“${w}” en “${a}” ${t.includes("tegen")?"zijn tegenstellingen":"betekenen hetzelfde"}.`}};
+const CAT=[["fruit","appel peer banaan druif kers mango"],["groente","wortel prei spinazie broccoli bloemkool ui"],["vervoer","fiets trein tram bus vliegtuig boot"],["meubel","stoel tafel kast bank bed buffet"],["gereedschap","hamer tang zaag boor beitel vijl"],["kleur","rood blauw geel groen paars oranje"],["lichaamsdeel","knie elleboog schouder enkel pols heup"],["muziekinstrument","viool gitaar fluit piano trompet harp"],["sport","voetbal hockey tennis zwemmen judo golf"],["weertype","regen hagel sneeuw mist storm onweer"],["land","Spanje Italië Polen Zweden Ierland Oostenrijk"]];
+const buiQ=()=>{const[c,s]=un(CAT,2),it=un(c[1].split(" "),4),o=pick(s[1].split(" "));return{p:`<div class="seq">Welk woord hoort er niet bij?</div>`,o:shuf([...it,o]).map(v=>({l:v,ok:v===o})),e:`${it.join(", ")} horen bij “${c[0]}”; ${o} hoort bij “${s[0]}”.`}};
+const verQ2=()=>{const r=Math.random();return r<.3?verQ():r<.65?anaQ():r<.8?wq(SYN,"Welk woord betekent hetzelfde als"):r<.9?wq(ANT,"Welk woord is het tegenovergestelde van"):buiQ()};
+/* Calculation */
+const eur=x=>"€ "+NF(x);
+const CG=[
+()=>{const P=pick([40,60,80,120,150,200,250]),d=pick([10,15,20,25,30,40]),a=P*(100-d)/100;return{p:`Een jas kost € ${P}. Er is ${d}% korting. Wat betaal je?`,a,w:[P*d/100,P*(1+d/100),P-d,a+5,a-10],f:eur,e:`${d}% van ${P} = ${NF(P*d/100)}; ${P} − ${NF(P*d/100)} = ${NF(a)}.`}},
+()=>{const P=pick([50,80,120,200,250]),a=P*1.21;return{p:`Een product kost € ${P} exclusief 21% btw. Wat kost het inclusief btw?`,a,w:[P+21,P*1.2,P*1.1,P*.79,P*1.021],f:eur,e:`${P} × 1,21 = ${NF(a)}.`}},
+()=>{const v=pick([60,72,80,90,100,120]),t=pick([.5,1.5,2.5,3,4,2.25]),D=v*t;return Math.random()<.5?{p:`Een auto rijdt ${v} km per uur. Hoeveel km legt hij af in ${NF(t)} uur?`,a:D,w:[D+v,D-v,v+t,D/2,D*2],f:NF,e:`${v} × ${NF(t)} = ${NF(D)} km.`}:{p:`Een auto rijdt ${v} km per uur. Hoeveel uur doet hij over ${NF(D)} km?`,a:t,w:[t+.5,t-.5,t*2,t+1,D/(v+10)],f:NF,e:`${NF(D)} : ${v} = ${NF(t)} uur.`}},
+()=>{const[x,y]=pick([[2,3],[3,5],[1,4],[3,7],[2,5],[4,5]]),k=R(2,9),T=(x+y)*k;return{p:`Een bedrag van € ${T} wordt verdeeld in de verhouding ${x} : ${y}. Hoeveel is het grootste deel?`,a:y*k,w:[x*k,T/2,y*k+k,y*k-k,T-y],f:eur,e:`${x+y} delen = ${T}, één deel = ${k}, dus ${y} × ${k} = ${y*k}.`}},
+()=>{let m,x,y,z,a;do{m=R(10,30);x=R(5,35);y=R(5,35);z=R(5,35);a=4*m-x-y-z}while(a<1||a>50);return{p:`Het gemiddelde van vier getallen is ${m}. Drie ervan zijn ${x}, ${y} en ${z}. Wat is het vierde getal?`,a,w:[m,a+4,a-4,4*m,a+1,a-1],f:String,e:`Som = 4 × ${m} = ${4*m}; ${4*m} − ${x+y+z} = ${a}.`}},
+()=>{const d=pick([4,5,6,8,10]),n=R(1,d-1),N=d*R(3,12),a=N/d*n;return{p:`Hoeveel is ${n}/${d} van ${N}?`,a,w:[N/d,a+d,a-n,N-a,N/(d+n)],f:NF,e:`${N} : ${d} = ${N/d}; × ${n} = ${a}.`}},
+()=>{const y=pick([20,40,50,60,80,120,200]),p=pick([5,10,15,25,30,35,45,60]),x=y*p/100;if(x%1)return CG[6]();return{p:`Hoeveel procent is ${NF(x)} van ${y}?`,a:p,w:[p+5,p-5,p*2,100-p,x],f:v=>NF(v)+"%",e:`${NF(x)} : ${y} = ${NF(x/y)} = ${p}%.`}},
+()=>{const a=R(2,12),b=R(2,6),c=R(2,9),d=2*R(2,8),s=a+b*c-d/2;return{p:`${a} + ${b} × ${c} − ${d} : 2 =`,a:s,w:[(a+b)*c-d/2,a+b*c-d,(a+b*c-d)/2,s+2,s-2],f:String,e:`Eerst × en :, dan + en −: ${a} + ${b*c} − ${d/2} = ${s}.`}},
+()=>{const h=R(8,17),m=pick([0,10,15,20,30,40,45,50]),dh=R(1,3),dm=pick([10,15,20,25,35,40,50]),T=h*60+m+dh*60+dm,F=x=>`${Math.floor(x/60%24)}:${String(x%60).padStart(2,"0")}`,a=F(T);return{p:`Een vergadering begint om ${F(h*60+m)} en duurt ${dh} uur en ${dm} minuten. Hoe laat is die afgelopen?`,a,w:[F(T+10),F(T-10),F(T+20),F(T-20),F(T+60),F(T-30)],f:x=>x,e:`${F(h*60+m)} plus ${dh} uur en ${dm} minuten = ${a}.`}},
+()=>{const k=R(2,5),p=pick([1.2,1.5,2,2.5,3.2,4.5]),m=k+R(2,5),tot=k*p,a=m*p;return{p:`${k} kilo appels kosten € ${NF(tot)}. Hoeveel kosten ${m} kilo?`,a,w:[tot+m,p*(m+1),a+1,a-.8,tot*m/(k+1)],f:eur,e:`€ ${NF(tot)} : ${k} = € ${NF(p)} per kilo; × ${m} = € ${NF(a)}.`}},
+()=>{const a=R(2,9),b=R(2,6),c=R(2,5),s=-a+b*c;return{p:`−${a} − (−${b}) × ${c} =`,a:s,w:[-a-b*c,(-a+b)*c,a+b*c,-a-b+c,s+2],f:String,e:`(−${b}) × ${c} = −${b*c}; −${a} − (−${b*c}) = ${s}.`}},
+()=>{const r=R(2,12),y=R(2,6),s=r+y*y;return{p:`√${r*r} + ${y}² =`,a:s,w:[r*r+y*y,r+2*y,2*r+y*y,s+1,s-2],f:String,e:`√${r*r} = ${r}; ${y}² = ${y*y}; ${r} + ${y*y} = ${s}.`}},
+()=>{const t=R(8,15);return{p:`Tom is ${t} jaar. Zijn vader is drie keer zo oud. Over hoeveel jaar is zijn vader twee keer zo oud als Tom?`,a:t,w:[t+2,t-2,2*t,t/2,3,t+5],f:String,e:`Vader is ${3*t}. Na n jaar: ${3*t} + n = 2 × (${t} + n), dus n = ${t}.`}},
+()=>{const m=R(2,6),per=pick([20,30,40]),M=m+R(1,4),h=R(2,4),tot=m*per,a=per*M*h;return{p:`${m} machines maken samen ${tot} producten per uur. Hoeveel maken ${M} machines in ${h} uur?`,a,w:[tot*h,per*M,tot*M,a+per,a-per],f:String,e:`${tot} : ${m} = ${per} per machine per uur; × ${M} × ${h} = ${a}.`}}];
+const calQ2=()=>{if(Math.random()<.3)return pick(CAL)();const g=pick(CG)();return{p:g.p,o:co(g.a,g.w,g.f),e:g.e}};
+/* Spatial: kubussen met patronen, dobbelstenen en netten */
+const PT=['<path d="M0 1L0 .3L.7 1Z" fill="#222"/>','<path d="M.5 .12L.82 .5H.62V.88H.38V.5H.18Z" fill="#2f6fe4"/>','<path d="M.25 .12H.45V.65H.8V.88H.25Z" fill="#e4572e"/>','<circle cx=".27" cy=".27" r=".15" fill="#d6336c"/><path d="M.1 .85H.9" stroke="#1f9d55" stroke-width=".12"/>','<path d="M1 0V1H.35Z" fill="#8e44ad"/><circle cx=".3" cy=".3" r=".1" fill="#333"/>','<path d="M0 1V.65H.3V.35H.6V.05H.9V1Z" fill="#d99a00"/>'];
+const DC=[[[.5,.5]],[[.25,.25],[.75,.75]],[[.25,.25],[.5,.5],[.75,.75]],[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],[[.3,.2],[.3,.5],[.3,.8],[.7,.2],[.7,.5],[.7,.8]]];
+const BODY=[SY.map(([g,c])=>`<text x=".5" y=".52" font-size=".6" text-anchor="middle" dominant-baseline="central" fill="${c}">${g}</text>`),PT,DC.map(p=>p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".085" fill="#222"/>`).join(""))];
+const fP=(m,b,r)=>`<g transform="matrix(${m})"><rect width="1" height="1" fill="#fff" stroke="#333" stroke-width=".05"/><g transform="rotate(${-r} .5 .5)">${b}</g></g>`;
+const cubeP=(t,L)=>{const s=48,k=24,h=41.57,M=[`${h} ${k} ${-h} ${k} 0 ${-2*s}`,`${h} ${k} 0 ${s} ${-h} ${-k-s}`,`${h} ${-k} 0 ${s} 0 ${-s}`];return`<svg viewBox="-45 -99 90 103" width="112">`+L.map(([i,a],j)=>fP(M[j],BODY[t][i],a)).join("")+"</svg>"};
+const netP=(t,a,ro,w=190)=>`<svg viewBox="-2 -2 124 94" width="${w}">`+Object.entries({U:[1,0],L:[0,1],F:[1,1],R:[2,1],B:[3,1],D:[1,2]}).map(([k,[x,y]])=>fP(`30 0 0 30 ${x*30} ${y*30}`,BODY[t][a[k]],ro[k])).join("")+"</svg>";
+const FR={F:[[0,0,1],[1,0,0]],U:[[0,1,0],[1,0,0]],D:[[0,-1,0],[1,0,0]],R:[[1,0,0],[0,0,-1]],L:[[-1,0,0],[0,0,1]],B:[[0,0,-1],[-1,0,0]]};
+const rx=v=>[v[0],-v[2],v[1]],ry=v=>[v[2],v[1],-v[0]],rz=v=>[-v[1],v[0],v[2]];
+const OP={U:"D",D:"U",L:"R",R:"L",F:"B",B:"F"},KS=["U","L","F","R","B","D"];
+const spaQ2=()=>{const t=pick([0,1,1,2,2]),p=shuf([0,1,2,3,4,5]),a={},ro={};KS.forEach((k,i)=>{a[k]=p[i];ro[k]=t?90*R(0,3):0});
+const sens=i=>t==1||(t==2&&[1,2,5].includes(i)),J=JSON.stringify,kind=t==0&&Math.random()<.3?2:pick([0,1]);
+if(kind==2){const k=pick(KS),g=SY[a[k]];return{p:`Welk symbool ligt na het vouwen tegenover ${g[0]}?<div class="ctr">${netP(0,a,ro)}</div>`,o:shuf(KS.map(x=>a[x]).filter(i=>i!=a[k])).map(i=>({l:`<span style="color:${SY[i][1]};font-size:26px">${SY[i][0]}</span>`,ok:i==a[OP[k]]})),e:"Vlakken die tegenover elkaar liggen, hebben in het net precies één vlak tussen zich (in een rij van vier is dat bij 1 en 3 en bij 2 en 4)."}}
+const seq=[...Array(R(0,3)).fill(rx),...Array(R(0,3)).fill(ry),...Array(R(0,3)).fill(rz)],M=v=>seq.reduce((x,f)=>f(x),v),CP=[[[1,0,0],[0,0,-1]],[[1,0,0],[0,1,0]],[[0,0,-1],[0,1,0]]];
+const vis=[[0,1,0],[0,0,1],[1,0,0]].map((g,j)=>{const k=KS.find(k=>M(FR[k][0]).every((x,i)=>x==g[i])),r=M(FR[k][1]),dr=dt(r,CP[j][0]),du=dt(r,CP[j][1]);return[k,((dr==1?0:du==1?90:dr==-1?180:270)+ro[k])%360]});
+const C=vis.map(([k,r])=>[a[k],r]),vk=vis.map(v=>v[0]);let c=[];
+if(kind==0){[[1,0,2],[0,2,1],[2,1,0]].forEach(o=>c.push(o.map(j=>C[j])));[0,1,2].forEach(i=>{c.push(C.map((x,j)=>j==i?[a[OP[vk[i]]],0]:x));if(sens(C[i][0]))c.push(C.map((x,j)=>j==i?[x[0],(x[1]+90)%360]:x))});
+const w=[...new Map(c.map(x=>[J(x),x])).values()].filter(x=>J(x)!=J(C));return{vis:1,p:`Welke kubus kan gevouwen worden uit dit net?<div class="ctr">${netP(t,a,ro)}</div>`,o:shuf([C,...un(w,3)]).map(x=>({l:cubeP(t,x),ok:x===C})),e:"Let op de ligging van de vlakken én op hun stand: bij het vouwen draaien de patronen mee. Drie vlakken die bij één hoek horen, kunnen niet in gespiegelde volgorde staan."}}
+const hid=KS.filter(k=>!vk.includes(k));[[0,1],[1,2],[0,2]].forEach(([i,j])=>{const b={...a};b[vk[i]]=a[vk[j]];b[vk[j]]=a[vk[i]];c.push([b,ro])});vk.forEach(k=>{const b={...a},h=pick(hid);b[k]=a[h];b[h]=a[k];c.push([b,ro]);if(sens(a[k]))c.push([a,{...ro,[k]:(ro[k]+90)%360}])});
+const w=[...new Map(c.map(x=>[J(x),x])).values()].filter(x=>J(x)!=J([a,ro]));const G=[a,ro];return{vis:1,p:`Welk net hoort bij deze kubus?<div class="ctr">${cubeP(t,C)}</div>`,o:shuf([G,...un(w,3)]).map(x=>({l:netP(t,x[0],x[1],150),ok:x===G})),e:"Zoek eerst een vlak dat maar op één manier past, vouw het net in gedachten en let op de stand van de patronen."}};
+/* Abstract: twee lagen, wisselende regels, gat in de reeks */
+const R6=TR.slice(0,6),gr2=(f,w)=>{let s=`<svg viewBox="0 0 50 50" width="${w}"><rect width="50" height="50" fill="#fff" stroke="#333"/><path d="M10 0V50M20 0V50M30 0V50M40 0V50M0 10H50M0 20H50M0 30H50M0 40H50" stroke="#bbb" stroke-width=".5"/>`;f[1].forEach((v,i)=>{if(v)s+=`<circle cx="${i%5*10+5}" cy="${(i/5|0)*10+5}" r="3.8" fill="none" stroke="#d6336c" stroke-width="1.4"/>`});f[0].forEach((v,i)=>{if(v)s+=`<circle cx="${i%5*10+5}" cy="${(i/5|0)*10+5}" r="${f[1][i]?2:3.8}" fill="#222"/>`});return s+"</svg>"};
+const mkg=n=>{const g=Array(25).fill(0);un([...Array(25).keys()],n).forEach(i=>g[i]=1);return g};
+const oddQ=()=>{const sy=Math.random()<.5,n=R(4,6),isS=g=>g.every((v,i)=>v==g[(i/5|0)*5+4-i%5]),mk=()=>{if(!sy)return mkg(n);const g=Array(25).fill(0);for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(Math.random()<.35){g[r*5+c]=1;g[r*5+4-c]=1}return g};
+for(;;){const G=[mk(),mk(),mk(),mk()];let o;if(sy){o=mk();o[R(0,24)]^=1;if(isS(o)||G.some(g=>g.filter(x=>x).length<4))continue}else o=mkg(n+pick([-1,1]));const z=Array(25).fill(0);return{vis:1,p:"Welke figuur hoort er niet bij de andere vier?",o:shuf([...G,o]).map(g=>({l:gr2([g,z],78),ok:g===o})),e:sy?"Vier figuren zijn links-rechts spiegelsymmetrisch, deze niet.":`Vier figuren hebben ${n} stippen, deze heeft er ${o.filter(x=>x).length}.`}}};
+const absQ2=()=>{if(Math.random()<.2)return oddQ();for(;;){const L=[0,1].map(()=>{const A=pick(R6),B=Math.random()<.5?pick(R6):A,q=[mkg(R(3,5))];for(let i=0;i<5;i++)q.push(ap((i%2?B:A)[1],q[i]));return{A,B,q}}),F=[...Array(6)].map((_,i)=>[L[0].q[i],L[1].q[i]]),h=pick([5,5,3,2]),a=F[h],k=f=>f.join("|"),pv=F[h-1],oth=l=>ap(pick(R6)[1],pv[l]);
+const mv=g=>{const v=g.slice(),on=[],off=[];v.forEach((x,i)=>(x?on:off).push(i));if(!on.length||!off.length)return v;v[pick(on)]=0;v[pick(off)]=1;return v};
+const d=[],s=new Set([k(a)]);for(const x of shuf([[a[1],a[0]],[a[0],oth(1)],[oth(0),a[1]],[mv(a[0]),a[1]],[a[0],mv(a[1])],[a[0],pv[1]],[pv[0],a[1]]])){if(!s.has(k(x))){s.add(k(x));d.push(x)}if(d.length==3)break}
+if(d.length<3)continue;const tx=l=>l.A==l.B?l.A[0]:`wisselt af tussen “${l.A[0]}” en “${l.B[0]}”`;
+return{vis:1,p:`<div class="row">${F.map((f,i)=>i==h?'<span class="qm">?</span>':gr2(f,46)).join("")}</div>Welke figuur hoort op de plek van het vraagteken?`,o:shuf([a,...d]).map(x=>({l:gr2(x,84),ok:x===a})),e:`Twee lagen. Zwarte stippen: de figuur ${tx(L[0])}. Ringen: de figuur ${tx(L[1])}. Volg elke laag apart.`}}};
+K.ver.g=verQ2;K.cal.g=calQ2;K.spa.g=spaQ2;K.abs.g=absQ2;K.spa.d="Net naar kubus, kubus naar net, dobbelstenen en tegenoverliggende vlakken.";K.abs.d="Reeksen met twee lagen, afwisselende regels en een gat in de reeks.";K.spa.sec=50;K.abs.sec=60;K.cal.d="Procenten, breuken, tijd, verhoudingen, gemiddelden en meer.";K.ver.d="Analogieën, synoniemen, tegenstellingen en buitenbeen.";
+/* meer variatie bij cijferreeksen */
+const NEW=[
+()=>{const P=[2,3,5,7,11,13,17,19,23,29,31,37,41],s=R(0,5),a=P[s+6];return{q:P.slice(s,s+6),a,w:[a+1,a-1,a+2,a-2,P[s+7]],e:"Dit zijn opeenvolgende priemgetallen."}},
+()=>{const n=R(1,3),q=[...Array(6)].map((_,i)=>(n+i)**3),a=q[5];return{q:q.slice(0,5),a,w:[a+n,a-n,a+10,a-10,q[4]*2],e:`Derdemachten: ${n}³, ${n+1}³, ${n+2}³, …`}},
+()=>{const q=[R(1,3)];for(let i=0;i<5;i++)q.push(q[i]*(i+2));const a=q[5];return{q:q.slice(0,5),a,w:[q[5]+q[4],q[5]-q[4],q[4]*2,q[4]*5,a+10],e:"× 2, × 3, × 4, × 5, …: de factor loopt steeds 1 op."}},
+()=>{const s=R(3,12),p=R(4,9),m=R(1,3),q=[s];for(let i=1;i<8;i++)q.push(q[i-1]+(i%2?p:-m));const a=q[7];return{q:q.slice(0,7),a,w:[a+1,a-1,a+m,a-m,q[6]+p],e:`Afwisselend + ${p} en − ${m}.`}},
+()=>{const g=R(1,2),q=[R(1,5)];let d=g;for(let i=0;i<6;i++){q.push(q[i]+d);d*=2}const a=q[6];return{q:q.slice(0,6),a,w:[a+1,a-1,a-g,q[5]+q[5]-q[4],a+d/4],e:"De verschillen verdubbelen steeds."}},
+()=>{const n=R(1,3),c=pick([1,2,3,-1]),q=[...Array(7)].map((_,i)=>(n+i)**2+c),a=q[6];return{q:q.slice(0,6),a,w:[a+1,a-1,a+n,a-c,a+3],e:`Kwadraten ${c>0?"plus":"min"} ${Math.abs(c)}.`}},
+()=>{const q=[R(1,3),R(1,4),R(2,5)];for(let i=3;i<7;i++)q.push(q[i-1]+q[i-2]+q[i-3]);const a=q[6];return{q:q.slice(0,6),a,w:[a+1,a-1,q[5]+q[4],a+q[0],a-3],e:"Elk getal is de som van de drie vorige."}}];
+const POOL=[...NUM.filter((_,i)=>i!=4),...NEW];
+K.num.g=()=>{const g=(Math.random()<.05?NUM[4]:pick(POOL))();return{p:`<div class="seq">${g.q.join(", ")}, ?</div>`,o:nopts(g.a,g.w),e:`${g.e} Het antwoord is ${g.a}.`}};
+let LV=0;const EASY=[...NUM.filter((_,i)=>i!=4),NEW[3],NEW[4],NEW[5]];
+K.num.g=()=>{const g=(Math.random()<.05?NUM[4]:pick(LV?POOL:EASY))();return{p:`<div class="seq">${g.q.join(", ")}, ?</div>`,o:nopts(g.a,g.w),e:`${g.e} Het antwoord is ${g.a}.`}};
+const _go=go;go=function(k){const l=$("#lvl");if(l)LV=+l.value;_go(k)};
+const _hm=home;home=function(){_hm();$(".set").insertAdjacentHTML("beforeend",`<label>Niveau cijferreeksen<select id="lvl"><option value="0">Normaal</option><option value="1"${LV?" selected":""}>Uitdagend (met priemgetallen, derdemachten, …)</option></select></label>`)};
+/* types uit de echte oefentoets */
+const SQ=()=>{const n0=R(0,2),f=[...Array(7)].map((_,i)=>{let s=0;for(let j=1;j<=i+1+n0;j++)s+=j*j;return s}),rev=Math.random()<.5,z=rev?f.slice().reverse():f,a=z[6];return{q:z.slice(0,6),a,w:[a+1,a-1,a+2,a-2,a+5,z[5]+z[4]],e:"Er wordt steeds het volgende kwadraat opgeteld (of, van achter naar voren, afgetrokken): 1², 2², 3², 4², …"}};
+const DS=()=>{const big=Math.random()<.5,d=big?-R(20,30):-1,g=big?5:-1,q=[big?R(60,90):R(25,40)];let x=d;for(let i=0;i<6;i++){q.push(q[i]+x);x+=g}const a=q[6];return{q:q.slice(0,6),a,w:[a+1,a-1,a+2,a-2,a+5],e:`De verschillen zijn ${d}, ${d+g}, ${d+2*g}, …`}};
+POOL.push(SQ,DS);EASY.push(SQ,DS);
+K.num.g=()=>{const g=(Math.random()<.05?NUM[4]:pick(LV?POOL:EASY))(),f=[...g.q,g.a];if(Math.random()<.4){const h=R(1,f.length-2),v=f[h],nb=Math.round((f[h-1]+f[h+1])/2);return{p:`<div class="seq">${f.map((x,i)=>i==h?"?":x).join(", ")}</div>`,o:co(v,[v+1,v-1,v+2,v-2,v+3,v-3,nb],String),e:`${g.e} Het ontbrekende getal is ${v}.`}}return{p:`<div class="seq">${g.q.join(", ")}, ?</div>`,o:Math.random()<.5?nopts(g.a,g.w):co(g.a,g.w,String),e:`${g.e} Het antwoord is ${g.a}.`}};
+CG.push(
+()=>{const F=(n,m)=>{const g=gcd(n,m);return`${n/g}/${m/g}`},b=pick([2,3,4,5,6,8]),m=R(3,16),a=m*b,c=R(2,6),ans=F(c,m),vl=s=>{const[p,q]=s.split("/");return p/q},w=[F(m,c),F(c,m+1),F(c+1,m),`${b}/${a}`,`${c}/${b}`,`${m}/${b}`,F(c*b,a+1)].filter(x=>Math.abs(vl(x)-c/m)>1e-9);return{p:`? × ${a}/${b} = ${c}`,a:ans,w,f:x=>x,e:`${a}/${b} = ${m}; ? = ${c} : ${m} = ${ans}.`}},
+()=>{const p=R(2,5),q=R(2,4),r=R(2,5),s=R(2,9),T=p*q*r*s,x=s*s;return{p:`(${p} × √?) × (${q} × √${r*r}) = ${T}`,a:x,w:[s,T/(p*q),x+s,T,2*x,r*x],f:String,e:`√${r*r} = ${r}; ${p} × ${q} × ${r} = ${p*q*r}; √? = ${T} : ${p*q*r} = ${s}, dus ? = ${x}.`}}
+);
+const MT=()=>{const t=[0,1,2].map(()=>{const v=R(2,20),d=R(2,12);return[v,`${v*d}/${d}`]}),m=R(2,20),T=t.reduce((s,x)=>s+x[0],m),pt=t.map(x=>x[1]);pt.splice(R(0,3),0,"?");
+const g=Math.random()<.2,vs=uniq(m,[m+1,m-1,m+2,m-2,m+3,m+4,m-3].filter(x=>x>0),g?4:3),used=new Set,o=shuf((g?vs:[m,...vs]).map(v=>{let e;do{e=R(2,9)}while(used.has(v*e));used.add(v*e);return{l:`${v*e}/${e}`,ok:!g&&v===m}}));o.push({l:"Geen van deze",ok:g});
+return{p:`${pt.join(" + ")} = ${T}`,o,e:`Reken elke breuk om: ${t.map(x=>x[1]+" = "+x[0]).join(", ")}. Het ontbrekende getal is ${m}.`}};
+function fracCmp2(){const N=pick([1,2]),lab=x=>`${x[0]}/${x[1]} ${x[4]} ${x[2]}/${x[3]}`,val=x=>x[0]/x[1]+(x[4]=="+"?1:-1)*x[2]/x[3];for(let t=0;t<5000;t++){const L=[];for(let i=0;i<4;i++){const d1=R(2,9),d2=R(2,9),m=pick([1,1,2,3]);let x=[R(1,d1*m),d1,R(1,d2*m),d2,pick(["+","+","−"])];if(x[4]=="−"&&x[0]/x[1]<x[2]/x[3])x=[x[2],x[3],x[0],x[1],"−"];L.push(x)}
+if(L.some(x=>Math.abs(val(x)-N)<1e-9))continue;const b=L.filter(x=>val(x)<N);if(b.length>1)continue;const o=L.map(x=>({l:lab(x),ok:x===b[0]}));o.push({l:"Geen van deze",ok:!b.length});return{p:`Welke som is kleiner dan ${N}?`,o,e:L.map(x=>`${lab(x)} = ${NF(val(x))}`).join("; ")+"."}}}
+CAL[3]=fracCmp2;CAL.push(MT);
+home();
+</script></body></html>
