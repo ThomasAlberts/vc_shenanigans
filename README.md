@@ -4,7 +4,7 @@ A zombie survivor game that runs in the browser. Open `index.html` to play; ther
 
 ## How it plays
 
-Survive ten minutes, take down The Supervisor, then hold the extraction until the helicopter leaves. Weapons fire on their own. Materials, gear and survivors you bring home are used in the camp.
+Survive ten minutes, take down The Supervisor, then hold the extraction point until your ride leaves. Weapons fire on their own. Materials, gear and survivors you bring home are used in the camp.
 
 | Key | Action |
 | --- | --- |
