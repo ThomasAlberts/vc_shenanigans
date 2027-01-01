@@ -994,7 +994,7 @@ function step(dt){
   if(e.ty==='crate'){if(d>1100)e.hp=0;continue}
   if(e.march){mc++;const w=(e.x-p.x)*e.march[0]+(e.y-p.y)*e.march[1];if(w>Math.max(VW,VH)*.5+150||d>2400){e.hp=0;continue}}
   else if(e.keep&&d>720){e.f=0;continue}else if(!e.keep&&d>Math.max(VW,VH)*.5+330&&e!==G.boss){[e.x,e.y]=ring(Math.atan2(dy,dx)+rnd(-.7,.7));continue}
-  let sp=e.sp*(e.slow>0?.45:1);const N=e===G.boss?navBoss(e,p):e.march?null:nav(e,p),ox=e.x,oy=e.y;if(e.march)[dx,dy]=e.march;else if(N){dx=N[0]-e.x;dy=N[1]-e.y;const q=Math.hypot(dx,dy)||1;dx/=q;dy/=q}else{dx/=d;dy/=d}
+  let sp=e.sp*(e.slow>0?.45:1);const N=e===G.boss?navBoss(e,p)||doorBoss(e,p):e.march?null:nav(e,p),ox=e.x,oy=e.y;if(e.march)[dx,dy]=e.march;else if(N){dx=N[0]-e.x;dy=N[1]-e.y;const q=Math.hypot(dx,dy)||1;dx/=q;dy/=q}else{dx/=d;dy/=d}
   if(e.ty==='spit'){e.cd-=dt;if(d<250&&!N){if(d<170)sp=-sp*.6;else sp=0;if(e.cd<0){e.cd=rnd(3.6,5);G.es.push({x:e.x,y:e.y-24,vx:dx*165,vy:(p.y-16-(e.y-24))/d*165,l:3,d:e.d+3,r:6})}}}
   if(e.ty==='raider'){e.cd-=dt;e.mz=(e.mz||0)-dt;e.lf=p.x<e.x;if(d<380&&!N){const h=Math.hypot(e.hx-e.x,e.hy-e.y);if(d<150)sp=-sp*.7;else if(d<290){e.sd=e.sd||(Math.random()<.5?1:-1);if(h>190)e.sd=-e.sd;[dx,dy]=[-dy*e.sd,dx*e.sd];sp*=.55}if(e.cd<0&&los(e.x,e.y-6,p.x,p.y-6)){e.b3=(e.b3||0)+1;e.cd=e.b3%3?.17:rnd(1.7,2.8);e.mz=.08;const a=Math.atan2(p.y-16-(e.y-22),p.x-e.x)+rnd(-.1,.1);G.es.push({x:e.x+Math.cos(a)*22,y:e.y-22,vx:Math.cos(a)*300,vy:Math.sin(a)*300,l:1.5,d:5+G.t*.006,r:3.5,bl:1});sfx('nail',.07)}}}
   if(e===G.boss)sp=bossAI(e,dt,dx,dy,d,sp);
@@ -1027,7 +1027,11 @@ function step(dt){
  while(G.xp>=G.need){G.xp-=G.need;G.lvl++;G.pend++;if(WLV.includes(G.lvl))say('New weapon and item slot');G.need=Math.round(5+(G.lvl-1)*7.5+Math.max(0,G.lvl-5)*6+Math.max(0,G.lvl-12)*10+Math.max(0,G.lvl-20)*18)}
  if(state==='play'&&!G.won){if(G.chest){const m=G.chest===2;G.chest=0;openChest(m)}else if(G.pend)openLevel()}
 }
-function bossAI(e,dt,dx,dy,d,sp){e.age+=dt;if(e.age>32&&!e.wk){e.wk=1;say('He is weakening, finish him')}e.tm-=dt;if((e.stun=(e.stun||0)-dt)>0)return 0;
+// schuil je binnen, dan gaat hij bij de dichtstbijzijnde deur staan, rukt alles open en sloopt het dak
+function doorBoss(e,p){const b=roofed(p);if(!b)return null;let o=null,m=1e9;for(const q of b.dS)if(q.out){const d=Math.hypot(q.d[0]-p.x,q.d[1]-p.y);if(d<m){m=d;o=q.d}}if(!o)return null;const x=o[0]+o[2]*64,y=o[1]+o[3]*64;return Math.hypot(x-e.x,y-e.y)<16?null:[x,y]}
+function bossRam(e,dt){const p=G.p,b=roofed(p);if(!b){e.inn=0;e.rip=0;return}e.inn=(e.inn||0)+dt;if(e.inn>2.5&&e.rip!==b){e.rip=b;for(const q of b.dS)if(q.out){q.br=1;q.o=q.op=1;q.bar=0}for(const q of b.wS)q.bar=0;refresh(b);shake=calm?0:14;sfx('boom');say('He is tearing the building open')}
+ if(e.inn>7){e.qk=(e.qk||0)-dt;if(e.qk<0){e.qk=1.6;if(e.inn<9)say('The roof is coming down, get out');shake=calm?0:10;thud();for(let i=0;i<14;i++)G.pt.push({x:p.x+rnd(-70,70),y:p.y-rnd(30,90),vx:rnd(-30,30),vy:rnd(20,90),t:0,l:.7,c:'#8a7884'});p.inv=0;ouch(9+Math.min(20,e.inn-7))}}}
+function bossAI(e,dt,dx,dy,d,sp){bossRam(e,dt);e.age+=dt;if(e.age>32&&!e.wk){e.wk=1;say('He is weakening, finish him')}e.tm-=dt;if((e.stun=(e.stun||0)-dt)>0)return 0;
  if(e.st==='walk'){if(e.tm<0&&!los(e.x,e.y-6,G.p.x,G.p.y-6)&&(e.n||0)%3!==2)e.tm=.4;if(e.tm<0){e.n=(e.n||0)+1;if(e.n%3===0){e.st='slam';e.tm=1;G.bm.push({x:e.x,y:e.y,t:1,r:165,slam:1,l0:1})}else{e.st='aim';e.tm=.85;e.ax=dx;e.ay=dy}}return sp}
  if(e.st==='aim'){if(e.tm>.3){e.ax=dx;e.ay=dy}if(e.tm<0){e.st='dash';e.tm=.85;sfx('boss')}return 0}
  if(e.st==='dash'){e.x+=e.ax*430*dt;e.y+=e.ay*430*dt;if(e.tm<0){e.st='walk';e.tm=e.hp<e.max*.5?1.4:2.3}return 0}
