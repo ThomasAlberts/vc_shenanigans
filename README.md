@@ -12,6 +12,7 @@ Survive ten minutes, take down The Supervisor, then hold the extraction point un
 | E | Board up doors and windows, or interact in camp |
 | I, Tab or P | Pause and view items |
 | O or Tab | Overview of the whole camp |
+| G | Gear in camp: wear, upgrade, craft and scrap |
 | M | Sound on or off |
 
 Touch: drag to move, tap the buttons for the rest.
